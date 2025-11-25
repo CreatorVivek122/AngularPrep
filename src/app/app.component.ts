@@ -6,9 +6,11 @@ import { HeaderComponent } from "./layout/header/header.component";
   selector: 'app-root',
   imports: [RouterOutlet, HeaderComponent],
   template: `
-    <app-header></app-header>
+    <app-header class="z-10 relative"/>
 
-    <router-outlet />
+    <div class="h-[calc(100% - 64px)] overflow-auto">
+      <router-outlet />
+    </div>
   `,
   styles: [],
 })
