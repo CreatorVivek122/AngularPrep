@@ -1,14 +1,16 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { Product } from '../../models/product';
 import { ProductCardsComponent } from "../../components/product-cards/product-cards.component";
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav'
 import { MatNavList, MatListItem, MatListItemTitle } from "@angular/material/list"
 import { RouterLink } from "@angular/router";
 import { TitleCasePipe } from '@angular/common';
+import { EcommStore } from '../../ecommerce.store';
+import { ToggleWishlistButtonComponent } from "../../components/toggle-wishlist-button/toggle-wishlist-button.component";
 
 @Component({
   selector: 'app-products-grid',
-  imports: [ProductCardsComponent, MatSidenav, MatSidenavContainer, MatSidenavContent, MatNavList, MatListItem, MatListItemTitle, RouterLink, TitleCasePipe],
+  imports: [ProductCardsComponent, MatSidenav, MatSidenavContainer, MatSidenavContent, MatNavList, MatListItem, MatListItemTitle, RouterLink, TitleCasePipe, ToggleWishlistButtonComponent],
   template: `
   <mat-sidenav-container>
     <mat-sidenav mode="side" opened="true">
@@ -27,10 +29,12 @@ import { TitleCasePipe } from '@angular/common';
     </mat-sidenav>
     <mat-sidenav-content class="bg-gray-100 p-6 h-full">
       <h1 class="text-2xl font-bold text-gray-900 mb-1" >{{ category() | titlecase }}</h1>
-      <p class="text-base text-gray-600 mb-6">{{filteredProducts().length}} products found.</p>
+      <p class="text-base text-gray-600 mb-6">{{store.filteredProducts().length}} products found.</p>
       <div class="responsive-grid">
-        @for (product of filteredProducts(); track product.id) {
-          <app-product-cards [product]="product"></app-product-cards>
+        @for (product of store.filteredProducts(); track product.id) {
+          <app-product-cards [product]="product">
+            <app-toggle-wishlist-button class="!absolute z-10 top-3 right-3" [product]="product"/>
+          </app-product-cards>
         }
       </div>
 
@@ -190,12 +194,18 @@ export class ProductsGridComponent {
     },
   ]);
 
-  filteredProducts = computed(() =>{
+  // filteredProducts = computed(() =>{
 
-    if(this.category() === 'all') return this.products();
-    return this.products().filter((p) => p.category.toLowerCase() === this.category().toLowerCase())
-  }
-  );
+  //   if(this.category() === 'all') return this.products();
+  //   return this.products().filter((p) => p.category.toLowerCase() === this.category().toLowerCase())
+  // }
+  // );
+
+  store = inject(EcommStore)
 
   categories = signal<string[]>(["all", "electronics", "fitness", "grocery", "home"])
+
+  constructor(){
+    this.store.setCategory(this.category)
+  }
 }

@@ -1,7 +1,8 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output, computed } from '@angular/core';
 import { Product } from '../../models/product';
 import { MatIcon } from "@angular/material/icon";
-import { MatButtonModule } from '@angular/material/button';
+import { MatButtonModule, MatIconButton } from '@angular/material/button';
+import { EcommStore } from '../../ecommerce.store';
 
 
 @Component({
@@ -9,12 +10,13 @@ import { MatButtonModule } from '@angular/material/button';
   imports: [MatIcon,MatButtonModule],
   template: `
     <div
-      class="bg-white cursor-pointer round-xl shadow-lg overflow-hidden flex flex-col h-full"
+      class="relative bg-white cursor-pointer round-xl shadow-lg overflow-hidden flex flex-col h-full"
     >
       <img
         [src]="product().imageUrl"
         class="w-full h-[300px] object-cover rounded-t-xl"
       />
+      <ng-content/>
 
       <div class="p-5 flex flex-col flex-1">
         <h3 class="text-lg font-semibold text-gray-900 mb-2 leading-tight ">
@@ -48,4 +50,6 @@ export class ProductCardsComponent {
   product = input.required<Product>();
 
   addToCartClicked = output<Product>();
+
+  
 }
