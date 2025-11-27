@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { MatBadge } from '@angular/material/badge'
 import { EcommStore } from '../../ecommerce.store';
@@ -8,14 +8,16 @@ import { EcommStore } from '../../ecommerce.store';
 @Component({
   selector: 'app-header-actions',
   standalone: true,
-  imports: [MatButtonModule, MatIconModule, RouterLink, MatBadge],
+  imports: [MatButton, MatIcon, RouterLink, MatBadge, MatIconButton],
   template: `
     <div class="flex items-center gap-2">
       <button mat-icon-button aria-label="favorite" routerLink="/wishlist" [matBadge]="store.wishlistCount()" [matBadgeHidden]="store.wishlistCount() == 0">
         <mat-icon>favorite</mat-icon>
       </button>
 
-      <button mat-icon-button aria-label="cart">
+      
+
+      <button mat-icon-button [matBadge]="store.cartCount()" [matBadgeHidden]="store.cartCount() === 0" routerLink="/cart">
         <mat-icon>shopping_cart</mat-icon>
       </button>
 

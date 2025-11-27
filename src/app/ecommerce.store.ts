@@ -3,10 +3,12 @@ import { Product } from './models/product';
 import { patchState, signalMethod, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { produce } from 'immer'
 import { ToasterService } from './services/toaster.service';
+import { CartItems } from './models/cart';
 export type EcommState = {
   products: Product[];
   category: string;
-  wishlistItems:Product[]
+  wishlistItems:Product[];
+  cartItems : CartItems[];
 };
 
 export const EcommStore = signalStore(
@@ -172,15 +174,17 @@ export const EcommStore = signalStore(
       },
     ],
     category : "all",
-    wishlistItems : []
+    wishlistItems : [],
+    cartItems : [],
   }as EcommState),
-  withComputed(({products, category, wishlistItems})=>({
+  withComputed(({products, category, wishlistItems, cartItems})=>({
     filteredProducts : computed(()=>{
         if(category() === 'all') return products();
     return products().filter((p) => p.category.toLowerCase() === category().toLowerCase())
 
     }),
-    wishlistCount : computed(()=>wishlistItems().length)
+    wishlistCount : computed(()=>wishlistItems().length),
+    cartCount : computed(()=> cartItems().reduce((ac, item)=> ac + item.quantity, 0)),
   })),
   withMethods((store, toaster = inject(ToasterService))=>({
     setCategory: signalMethod<string>((category : string) =>{
@@ -198,11 +202,66 @@ export const EcommStore = signalStore(
 
     removeFromWishlist(product : Product){
         patchState(store, {wishlistItems : store.wishlistItems().filter(p => p.id !== product.id)});
-        toaster.success("Product Removed from Wishlist")
+        toaster.error("Product Removed from Wishlist")
     },
 
     clearWishlist:()=>{
       patchState (store, { wishlistItems : [] })
-    }
+    },
+
+    addToCart:(product : Product, quantity =1)=>{
+      const exixtingItemsIndex = store.cartItems().findIndex(i => i.product.id === product.id);
+
+      const updatedCartItems = produce(store.cartItems(), (draft)=>{
+        if(exixtingItemsIndex !== -1){
+          draft[exixtingItemsIndex].quantity += quantity;
+          return;
+        }
+
+        draft.push({
+          product,quantity
+        })
+      });
+
+      patchState(store, {cartItems : updatedCartItems})
+
+      toaster.success(exixtingItemsIndex == -1 ? "Product added To cart." : "Product added again.")
+    },
+
+    setItemQuantity(params: { productId : string, quantity : number }) {
+      const index = store.cartItems().findIndex(c => c.product.id === params.productId );
+      const updated = produce(store.cartItems(), (draft)=>{
+        draft[index].quantity = params.quantity
+      });
+
+      patchState(store, { cartItems : updated});
+    },
+    
+    addAllWishlistToCart: ()=>{
+      const updatedCartItems = produce(store.cartItems(), (draft)=>{
+        store.wishlistItems().forEach(p=>{
+          if(!draft.find(c=> c.product.id === p.id)){
+            draft.push({ product: p, quantity : 1 })
+          }
+        })
+      });
+      patchState(store, { cartItems: updatedCartItems, wishlistItems:[] })
+      
+  },  
+
+  moveToWishlist : (product:Product) => {
+    const updatedCartItems = store.cartItems().filter((p) =>p.product.id !== product.id);
+    const updtedWishlistItems = produce(store.wishlistItems(), (draft)=>{
+      if(!draft.find((p)=>p.id === product.description)){
+        draft.push(product)
+      }
+    });
+
+    patchState(store, { cartItems : updatedCartItems, wishlistItems: updtedWishlistItems })
+  },
+
+  removeFromCart:(product : Product)=>{
+    patchState(store,{cartItems : store.cartItems().filter((c)=> c.product.id !== product.id)})
+  }
   }))
 );

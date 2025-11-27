@@ -36,7 +36,7 @@ import { EcommStore } from '../../ecommerce.store';
           <span class="text-2xl font-bold text-gray-900">
             ₹{{ product().price }}
           </span>
-          <button mat-flat-button color="primary" (click)="addToCartClicked.emit(product())">
+          <button mat-flat-button color="primary" (click)="store.addToCart(product())">
             <mat-icon>shopping_cart</mat-icon>
             Add_to_Cart
           </button>
@@ -47,9 +47,9 @@ import { EcommStore } from '../../ecommerce.store';
   styles: ``,
 })
 export class ProductCardsComponent {
+  store = inject(EcommStore)
   product = input.required<Product>();
 
-  addToCartClicked = output<Product>();
 
   
 }
